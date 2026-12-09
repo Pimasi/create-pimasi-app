@@ -59,3 +59,7 @@ The review skill keeps the name `code-review`. In a generated app it takes
 the place of Claude Code's bundled `/code-review`, so a typed `/code-review`,
 and any review Claude routes to a skill, runs the gate; the bundled review
 stays reachable as a typed `/review`.
+
+The `orchestrator` skill ships the same way. For orchestrator mode in this
+repository, follow
+[templates/base/.claude/skills/orchestrator/SKILL.md](templates/base/.claude/skills/orchestrator/SKILL.md) directly.

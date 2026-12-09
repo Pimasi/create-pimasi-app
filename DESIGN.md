@@ -24,7 +24,7 @@ The Express **server is shared** across both frontends. The database choice swap
 
 ```
 templates/
-  base/                     # copied ALWAYS (root tooling, shared/lib, server FRAMEWORK)
+  base/                     # copied ALWAYS (root tooling, shared/lib, server FRAMEWORK, code-review and orchestrator skills)
   frontend/tanstack/        # -> apps/web (+ Dockerfile.web)   [React/Vite SPA]
   frontend/nextjs/          # -> apps/web (+ Dockerfile.web)   [Next.js app]
   db/mongo/                 # server DB overlay + mongo/ + Dockerfile.mongo
@@ -303,6 +303,7 @@ Build-time web settings are public values from the environment file, never secre
 ### base/ (always copied)
 
 - Root: `package.json` (name `__APP_SLUG__`, `packageManager` pinned to npm, workspaces `["apps/web","apps/server","apps/shared/lib"]`, scripts build/type-check/cordova:build/prepare, husky/lint-staged/prettier/turbo devDeps), `turbo.json`, `Makefile` (the dev interface: setup/dev/dev-clean/test/type-check/format/update-deps, ends with `-include *.mk`), `.prettierrc`, `.prettierignore`, `_gitignore` (written as `.gitignore`; includes `.tmp/`), `.dockerignore`, `.husky/pre-commit`, `CLAUDE.md`, `.codex`, `.github/copilot-instructions.md`, `README.md` (the generated project's rulebook; CLI injects a Stack block), `Dockerfile.server`.
+- `.claude/skills/` contains the `code-review` and `orchestrator` skills that `AGENTS.md` points to.
 - `Dockerfile.server` builds with `npm run build:clean` for both CommonJS and ES module servers, then starts the production server with `npm run start`. Its final stage declares `APP_VERSION` (default `0.0.0`) and `GIT_SHA` (default `unknown`) after dependency installation, exposes both as environment variables, and sets `org.opencontainers.image.version` and `org.opencontainers.image.revision` labels. Changing release metadata preserves the dependency layers.
 - `GET /ping` returns HTTP 200 with `{ "message": "pong", "version": "<string>", "commit": "<string>" }`; the shared object schema matches the handler. Version and commit come through `$env.APP_VERSION` and `$env.GIT_SHA` with the defaults above, declared identically in both database overlays.
 - `GET /ready`, its shared `ready-response.schema.ts`, and `src/app/readiness.ts` implement the locked readiness contract above; `src/handlers/ready.test.ts` and registry tests pin healthy, failing, empty and timed-out checks.
@@ -527,3 +528,4 @@ Maintainer-only switch changes additionally prove, fail-first in both host suite
 - Keep template dependency ranges at the LATEST published majors (verify with `npm view <pkg> version`); generated projects ship `make update-deps` (npm-check-updates across workspaces).
 - Generated projects are **Docker-first and 100% dockerised** in dev: `make` targets wrap docker compose; ALL tests (every package, current and future) run inside the containers via `make test`; only type-check and formatters run on the host. README prose never hardcodes container names — `make` targets are the interface.
 - AI agents working in generated projects must write plans to the tracked `docs/prd/` folder and validate them with the user before implementing. The [base AGENTS.md](templates/base/AGENTS.md) prohibits plan mode. The gitignored `.tmp/` folder holds only disposable build files.
+- The base template's `orchestrator` skill holds only what is true in any repository and names no model, model vendor or usage limit. The skill sends the session to the user's own setup for rules on which subagent builds or reviews. It carries the work board rules (Jira first) and the commit message pattern, which a generated project's own guides may override.

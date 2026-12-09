@@ -53,6 +53,10 @@ Prefer: "I'm about to do X — or did you mean Y?" over guessing and explaining 
 
 **When the user asks you to review, verify, check, or double-check work ("check your work", "review your changes", "are you sure it's done?"), or asks for a code review of a branch, PR, or commit range, follow [.claude/skills/code-review/SKILL.md](.claude/skills/code-review/SKILL.md) instead of improvising.** The review is read-only and ends in an `APPROVE` / `REQUEST CHANGES` / `INCONCLUSIVE` verdict; fixes go through the skill's fix loop, and only when the user asks for them. Claude Code discovers it as a skill automatically; other agents follow the file directly. In Claude Code this skill takes the place of the bundled review of the same name: `/code-review` and a plain-words review request both run this gate. The bundled diff review, with its own effort levels and flags, still runs under its other name, `/review` (for example `/review low`), and only when a person types it.
 
+## Orchestrator mode: follow the orchestrator skill
+
+**When the user asks you to be their orchestrator ("you're my orchestrator", "orchestrator mode"), follow [.claude/skills/orchestrator/SKILL.md](.claude/skills/orchestrator/SKILL.md).** One session stays the user's only interface: it logs each work item on the repository's Jira project or other work board when it has one, turns it into a brief, hands it to a builder subagent in a fresh session, checks what comes back, then commits in the skill's commit pattern, with the issue key first, and pushes. The skill takes checks, review and deployment from this repository's guides, and takes which model or tool builds and reviews from the user's own rules outside the repository. It names no model, model vendor or usage limit; keep it that way. Claude Code discovers it as a skill automatically; other agents follow the file directly.
+
 ## Documentation ownership
 
 Keep each document within its intended scope:
