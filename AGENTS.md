@@ -30,6 +30,13 @@ files and generated projects do not change. Published snapshots under
 `templates/legacy/` and the POSIX shell release tooling are exempt.
 The CLI's copy of `wireValues` lives in `src/types.ts`.
 
+## Reuse before writing
+
+The CLI's TypeScript in `src/` and `test/`, and every template fragment,
+follow [Reuse before writing](templates/base/CONTRIBUTING.md#reuse-before-writing):
+look for an existing helper before writing one, and add no dependency to the
+CLI for what a few lines can do.
+
 ## Reviewing changes
 
 When asked to review or verify changes ("review your changes", "verify your

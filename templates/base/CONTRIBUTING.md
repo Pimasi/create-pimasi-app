@@ -26,6 +26,16 @@ rules live in [AGENTS.md](AGENTS.md). When CI and releases are enabled,
 - All variables inside a function that are **not** module-level must use `let`, not `const`.
 - All module-level declarations must use `const`.
 
+### Reuse before writing
+
+Before writing a helper, hook, component, schema or service, look for one that already does the job, and take the first that fits:
+
+1. **This repository:** the shared library `@pimasi/lib`, the components the web app already has, then the workspace you are changing. Use what you find the way the code around it does. When its job is close to yours, extend it instead of writing a near-copy beside it.
+2. **The language or the platform:** the standard library, `Intl` and native browser features, unless the repository already has its own. A house component beats a native widget.
+3. **An installed dependency,** such as `@pimasi/utils` for HTTP and schemas. Never add a dependency for what a few lines can do.
+
+Write new code only when none of these fits. Nothing enforces this automatically; check it during review.
+
 ### Modules
 
 The server and shared lib are ES modules. Relative imports omit file extensions.
