@@ -1,5 +1,6 @@
 #!/bin/sh
 . "$(dirname -- "$0")/harness.sh"
+. "$(dirname -- "$0")/http-stub.sh"
 cat >"$release/deploy.sh" <<'OUTER'
 #!/bin/sh
 printf 'the outer deploy seam was called\n' >"$STATE/outer-deploy-called"
@@ -299,15 +300,24 @@ lacks "unavailable readiness never writes a record" 'host marker-write' "$(calls
 
 
 check "gate receives the current tooling directory" "$release" "$(cat "$STATE/gate-tools")"
-cp "$release/notes-ai.sh" "$tmp/saved-notes-ai.sh"
-cat >"$release/notes-ai.sh" <<'NOTES'
-#!/bin/sh
-sh "$(dirname -- "$0")/notes.sh" "$@"
-printf '\nModel summary is selected.\n'
-NOTES
-check "promotion accepts the optional model summary" 0 "$(promote production "$four")"
-contains "promotion reports the optional model summary" 'Model summary is selected.' "$(cat "$RELEASE_OUT/summary.md")"
-cp "$tmp/saved-notes-ai.sh" "$release/notes-ai.sh"
+start_http_stub
+cp "$STATE/release-2026-10-12.2.md" "$tmp/first-version-notes.md"
+plain=$(sh "$release/notes.sh" "$(marker)" "$four")
+rewritten=$(printf 'Model summary is selected.\n\n%s' "$plain")
+jq -n --arg text "$rewritten" '{status: "completed", output: [{type: "message", content: [{type: "output_text", text: $text}]}]}' >"$STATE/http-reply"
+status=$(OPENAI_API_KEY=gate-api-key OPENAI_BASE_URL=$HTTP_STUB_URL/v1 RELEASE_WEBHOOK_URL=$HTTP_STUB_URL/webhook promote production "$four")
+check "promotion succeeds after posting to the Responses API and its webhook" \
+    "$(printf '0\nPOST /v1/responses HTTP/1.1\nPOST /webhook HTTP/1.1')" \
+    "$(printf '%s\n' "$status"; sed -n '2,$p' "$STATE/http-requests" | tr -d '\r')"
+contains "promotion reports the optional model summary" "$rewritten" "$(cat "$RELEASE_OUT/summary.md")"
+contains "the webhook carries the model rewrite and the published pages keep their plain notes" "$rewritten" "$(
+    if cmp -s "$tmp/first-version-notes.md" "$STATE/release-2026-10-12.2.md" &&
+        jq -en --arg plain "$plain" --rawfile page "$STATE/env-page-production.md" '
+            ($page | contains($plain)) and ($page | contains("Model summary is selected.") | not)
+        ' >/dev/null; then
+        jq -r '.text' "$STATE/http-body"
+    fi
+)"
 unsafeEnvironment=$(printf 'bad\047$(touch %s/promotion-owned)' "$tmp")
 check "unsafe environment is rejected" 3 "$(promote "$unsafeEnvironment" "$two")"
 check "unsafe outcome fields remain data" "$unsafeEnvironment" "$(outcome environment)"
@@ -318,11 +328,15 @@ cp "$release/deploy.sh" "$savedDeploy"
 cat >>"$release/deploy.sh" <<'DEPLOY'
 printf '%s' "${DEPLOY_PASSWORD:-}" >"$STATE/deploy-password"
 printf '%s' "${DEPLOY_REGION:-}" >"$STATE/deploy-region"
+printf '%s\n' "${OPENAI_API_KEY:-}" "${OPENAI_BASE_URL:-}" >"$STATE/deploy-openai"
 DEPLOY
 RELEASE_DEPLOY_SECRETS_JSON='{"DEPLOY_PASSWORD":"a secret with quotes '\'' and $(touch ignored)","DEPLOY_REGION":"secret-region"}'
 RELEASE_DEPLOY_VARS_JSON='{"DEPLOY_REGION":"public-region","DEPLOY_ONLY_VAR":"value"}'
 export RELEASE_DEPLOY_SECRETS_JSON RELEASE_DEPLOY_VARS_JSON
-check "project credentials reach the deploy seam" 0 "$(GITHUB_TOKEN=gate-token RELEASE_TOKEN=gate-release-token RELEASE_WEBHOOK_URL=http://127.0.0.1:1/gate-webhook ANTHROPIC_API_KEY=gate-api-key ANTHROPIC_BASE_URL=http://127.0.0.1:1 promote production "$two")"
+status=$(GITHUB_TOKEN=gate-token RELEASE_TOKEN=gate-release-token RELEASE_WEBHOOK_URL=http://127.0.0.1:1/gate-webhook OPENAI_API_KEY=gate-api-key OPENAI_BASE_URL=http://127.0.0.1:1 promote production "$two")
+check "OpenAI settings reach the deploy seam when the model request fails" \
+    "$(printf '0\n==> warning: model notes skipped: the request failed\ngate-api-key\nhttp://127.0.0.1:1')" \
+    "$(printf '%s\n' "$status"; sed -n '/warning: model notes skipped: /p' "$tmp/promote.log"; cat "$STATE/deploy-openai")"
 check "the deploy seam gets the exact secret" "a secret with quotes ' and \$(touch ignored)" "$(cat "$STATE/deploy-password")"
 check "secrets take precedence over variables" secret-region "$(cat "$STATE/deploy-region")"
 check "the gate sees no project credential payload" '' "$(cat "$STATE/gate-credentials")"

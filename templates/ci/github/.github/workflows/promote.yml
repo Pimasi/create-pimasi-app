@@ -66,8 +66,8 @@ jobs:
                   RELEASE_DEPLOY_SECRETS_JSON: ${{ toJSON(secrets) }}
                   RELEASE_DEPLOY_VARS_JSON: ${{ toJSON(vars) }}
                   RELEASE_WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
-                  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-                  ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
+                  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+                  OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
                   RELEASE_NOTES_MODEL: ${{ vars.RELEASE_NOTES_MODEL }}
             - if: failure() && steps.promote.outcome == 'failure' && steps.promote.outputs.started != 'true'
               run: |
@@ -125,8 +125,8 @@ jobs:
                   RELEASE_DEPLOY_SECRETS_JSON: ${{ toJSON(secrets) }}
                   RELEASE_DEPLOY_VARS_JSON: ${{ toJSON(vars) }}
                   RELEASE_WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
-                  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-                  ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
+                  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+                  OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
                   RELEASE_NOTES_MODEL: ${{ vars.RELEASE_NOTES_MODEL }}
             - if: failure() && steps.promote.outcome == 'failure' && steps.promote.outputs.started != 'true'
               run: |

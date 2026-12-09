@@ -17,22 +17,31 @@ fallback() {
     exit 0
 }
 
-[ -n "${ANTHROPIC_API_KEY:-}" ] || fallback "ANTHROPIC_API_KEY is not set"
-jq -n --arg model "${RELEASE_NOTES_MODEL:-claude-opus-5-5}" \
-    --rawfile system "$here/notes-style.md" --rawfile notes "$notesDir/plain.md" \
-    '{model: $model, max_tokens: 16000, fallbacks: "default", system: $system, messages: [{role: "user", content: $notes}]}' >"$notesDir/request.json"
+if [ -z "${OPENAI_API_KEY:-}" ]; then
+    legacyWarning='ANTHROPIC_API_KEY is no longer read'
+    if jq -en --arg key "${legacyWarning%% *}" '
+        (env[$key] // "") != "" or
+        ((try (env.RELEASE_DEPLOY_SECRETS_JSON // "{}" | fromjson | .[$key]) // "") != "")
+    ' >/dev/null 2>&1; then
+        fallback "OPENAI_API_KEY is not set ($legacyWarning)"
+    fi
+    fallback "OPENAI_API_KEY is not set"
+fi
 
-printf 'x-api-key: %s\n' "$ANTHROPIC_API_KEY" >"$notesDir/headers"
-status=$(curl -sS --connect-timeout 10 --max-time 180 \
-    -H "content-type: application/json" \
-    -H "@$notesDir/headers" \
-    -H "anthropic-version: 2023-06-01" \
-    -H "anthropic-beta: server-side-fallback-2026-07-01" \
+jq -n --arg model "${RELEASE_NOTES_MODEL:-gpt-6-luna}" \
+    --rawfile instructions "$here/notes-style.md" --rawfile input "$notesDir/plain.md" \
+    '{model: $model, instructions: $instructions, input: $input, max_output_tokens: 16000, store: false}' \
+    >"$notesDir/request.json" 2>/dev/null || fallback "the request could not be prepared"
+printf 'Authorization: Bearer %s\n' "$OPENAI_API_KEY" >"$notesDir/headers" || fallback "the request could not be prepared"
+printf '%s/responses' "${OPENAI_BASE_URL:-https://api.openai.com/v1}" |
+    jq -Rs '"url = " + tojson' -r >"$notesDir/curl.conf" 2>/dev/null || fallback "the request could not be prepared"
+status=$(curl -q -s --globoff --proto =http,https --connect-timeout 10 --max-time 180 \
+    -H "@$notesDir/headers" -H "Content-Type: application/json" \
     --data-binary "@$notesDir/request.json" \
     --output "$notesDir/response.json" --write-out "%{http_code}" \
-    "${ANTHROPIC_BASE_URL:-https://api.anthropic.com}/v1/messages") || fallback "the request failed"
+    --config "$notesDir/curl.conf") || fallback "the request failed"
 [ "$status" = 200 ] || fallback "the API returned HTTP $status"
-jq -er 'select(.stop_reason == "end_turn") | [.content[] | select(.type == "text") | .text] | join("\n") | select(test("\\S"))' \
+jq -er 'select(.status == "completed") | [.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text] | join("") | select(test("\\S"))' \
     "$notesDir/response.json" >"$notesDir/reply.md" 2>/dev/null || fallback "the reply was incomplete or empty"
 jq -e -n --rawfile plain "$notesDir/plain.md" --rawfile reply "$notesDir/reply.md" \
     '[$plain | scan("\\b[0-9a-f]{7,40}\\b")] | all(.[]; . as $hash | $reply | contains($hash))' \

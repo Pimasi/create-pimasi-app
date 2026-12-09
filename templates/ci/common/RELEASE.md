@@ -875,10 +875,10 @@ On both hosts, verify environment changelog reads, creation and updates through 
 
 ## Optional layers
 
-Set a masked `ANTHROPIC_API_KEY` to enable model-written promotion summaries.
-`RELEASE_NOTES_MODEL` defaults to `claude-opus-5-5`; `notes-style.md` controls the writing style.
-`ANTHROPIC_BASE_URL` can point at a compatible endpoint.
-The scripts keep deterministic notes on any failed, refused, truncated, empty or incomplete response, warning in the log.
+Set `OPENAI_API_KEY` as a GitHub environment secret or a masked, protected GitLab CI/CD variable to enable model-written promotion summaries through the OpenAI Responses API.
+The default model is `gpt-6-luna`. Set `RELEASE_NOTES_MODEL` to use another model. `notes-style.md` controls the writing style.
+Set `OPENAI_BASE_URL` to use a compatible API base URL. It defaults to `https://api.openai.com/v1`.
+If the model request fails, the output is incomplete or empty, or a commit hash is missing, the script keeps the plain notes and logs a warning.
 
 Set a masked `RELEASE_WEBHOOK_URL` to send the same Markdown summary as a JSON `text` field.
 A failed notification warns without failing the promotion.
@@ -921,6 +921,9 @@ From a clean git tree, run `npx pimasi add ci-github --refresh` or `npx pimasi a
 The command replaces release tooling and pipeline files with the installed CLI's versions and reports each change.
 It preserves the project-owned `scripts/release/deploy.sh`, `scripts/release/config.sh` and `scripts/release/environments/`.
 Upgrade the CLI dependency first to receive a newer template version; changing hosts requires a migration.
+
+For model notes after upgrading, rename the old secret to `OPENAI_API_KEY` and set it to an OpenAI key. With only the old secret, the promotion uses plain notes and logs `warning: model notes skipped: OPENAI_API_KEY is not set (ANTHROPIC_API_KEY is no longer read)`. If your preserved `scripts/release/config.sh` still sets the old default, change it to `gpt-6-luna`. Set `OPENAI_BASE_URL` if you use a compatible endpoint.
+
 Refresh also upgrades the selected rate-limit environment and middleware files and installs its unit test, preserving edits through `.new` siblings; merge any listed prerequisites before running the gate.
 The gate runs the suite inside the production server image with the rate limiter off through `RATE_LIMIT_ENABLED=false` in the CI overlay.
 When adopting date versions, replace the former major setting in the preserved `config.sh` with `RELEASE_TIMEZONE=UTC` or your chosen IANA timezone.

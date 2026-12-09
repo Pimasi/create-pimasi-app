@@ -23,6 +23,7 @@ templates/ci/common/                        both hosts
   scripts/release/admit.sh, hotfix.sh       admission; a hotfix's base read from its release branch
   scripts/release/version.sh                YYYY-MM-DD.N and T.P
   scripts/release/classify.sh, notes.sh     notes from first-parent history (with notes.awk)
+  scripts/release/notes-ai.sh               optional OpenAI rewrite for the summary and webhook
   scripts/release/build.sh                  Docker images for one environment
   scripts/release/push.sh                   push every built reference before the deploy seam
   scripts/release/deploy.sh                 the seam a project replaces; the default calls smoke-deploy.sh
@@ -115,6 +116,7 @@ Scope:
 Defaults that are easier to revisit:
 
 - **Release logic:** shell inside each app, not a CLI subcommand or outside tools; fixes reach older apps through `add --refresh`.
+- **Model notes** use the OpenAI Responses API with `OPENAI_API_KEY`. `OPENAI_BASE_URL` can select a compatible base URL and `RELEASE_NOTES_MODEL` can override `gpt-6-luna`. Any model failure leaves the plain notes available and logs a warning. Refresh keeps the project's `config.sh`, so upgrading the model default there and changing host secrets are manual steps in RELEASE.md.
 - **Host deployment records:** the source of truth, because default tokens can write them without secrets.
 - **Default deployment:** before a project replaces `deploy.sh`, the default keeps push only with a runner smoke check of the deploy reference through `/ping` and `/ready`. Its log points to RELEASE.md, "Choosing a deployment", and the outcome reports images pushed and smoke-tested with no deploy target configured.
 - **Promotion gate:** the full gate runs again at promotion, trading rollback speed for proof at release time.
