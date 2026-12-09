@@ -39,13 +39,15 @@ Prefer: "I'm about to do X — or did you mean Y?" over guessing and explaining 
 - Do not delete or reword a human's existing comment as an incidental side effect of an unrelated edit — that context is theirs, not yours to tidy.
 - **Functional / directive comments are exempt** — they are machine instructions, not prose: `// @ts-expect-error`, `// @ts-ignore`, `// eslint-disable*`, `// prettier-ignore`, `#!` shebangs, and similar pragmas stay, and you still add them when they are functionally required.
 
-## No plan mode — plans live in `.tmp/`
+## No plan mode — plans live in `docs/prd/`
 
-**Do not use your tool's plan mode.** When a task needs a plan, write it as a markdown file under the gitignored `.tmp/` folder at the repo root, then validate it with the user before implementing. A plan file can be read, edited, and re-reviewed by anyone at any point; plan mode traps the same content inside one tool's session.
+**Do not use your tool's plan mode.** When a task needs a plan, write it as a Markdown file under `docs/prd/`, tracked in git, then validate it with the user before implementing. A plan file can be read, edited, and re-reviewed by anyone at any point, and it stays in the repository's history beside the work it led to; plan mode traps the same content inside one tool's session.
+
+`docs/prd/` holds plans and feature documents: product requirements, proposals and specifications. Decisions go to `docs/adr/`. Name each file with the timestamp convention below. The gitignored `.tmp/` folder is only for files that are heavy, or that matter only while a build runs and can be discarded: logs, screenshots, review hand-off prompts and verdicts, one-off scripts. Never leave the only copy of a plan, feature document or decision there.
 
 ## Generated content follows the timestamp convention
 
-**Anything you generate that is timestamped by name (migrations, ADRs, similar artefacts) is named `YYYYMMDDHHMMSS-{kebab-description}`**: run `date +%Y%m%d%H%M%S` for the prefix. See [ADR and migration naming](CONTRIBUTING.md#adr-and-migration-naming--yyyymmddhhmmss-kebab-description) in the contributor guide. Never sequential `0001` prefixes, never unix seconds.
+**Anything you generate that is timestamped by name (migrations, ADRs, plans and feature documents under `docs/prd/`, similar artefacts) is named `YYYYMMDDHHMMSS-{kebab-description}`**: run `date +%Y%m%d%H%M%S` for the prefix. See [ADR and migration naming](CONTRIBUTING.md#adr-and-migration-naming--yyyymmddhhmmss-kebab-description) in the contributor guide. Never sequential `0001` prefixes, never unix seconds.
 
 ## Reviewing work on request: follow the code-review skill
 
@@ -61,6 +63,7 @@ Keep each document within its intended scope:
 | `CONTRIBUTING.md` | Code style, backend/frontend conventions, testing, and docs conventions |
 | `AGENTS.md`       | Behaviour that applies specifically to AI agents                        |
 | `RELEASE.md`      | CI, releases and deployment, when enabled                               |
+| `docs/prd/`       | Plans and feature documents                                             |
 | `docs/adr/`       | Architecture Decision Records                                           |
 
 **When asked to add, update, or remove a rule, edit the owning document — never the agent entry-point files** (`CLAUDE.md`, `.codex`, `.github/copilot-instructions.md`), which stay as redirects. Update the owning document in the same change that makes it stale; the when-to-update detail lives in the contributor guide's [Documentation](CONTRIBUTING.md#documentation) section, and its requirements are not duplicated here.

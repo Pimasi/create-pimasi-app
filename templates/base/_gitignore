@@ -35,7 +35,7 @@ apps/web/cordova/www/
 apps/web/cordova/platforms/
 apps/web/cordova/plugins/
 
-# agent scratch space (plans, notes)
+# disposable build files (logs, screenshots, review hand-offs)
 .tmp/
 
 .playwright-mcp

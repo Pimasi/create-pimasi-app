@@ -10,6 +10,14 @@ This repository is public. Never write a person's name, quotes of what someone
 said, or a record of who decided what and when. State settled rules as behaviour
 in the document that owns them.
 
+## Plans and feature documents
+
+Plans and feature documents for this repository live in `docs/prd/`, tracked
+in git and named `YYYYMMDDHHMMSS-{kebab-description}`. They follow the public
+repository rule above: behaviour and reasoning only. The gitignored `.tmp/`
+folder holds only files that can be discarded: logs, review hand-off prompts
+and verdicts, one-off scripts.
+
 ## String enums
 
 The CLI's TypeScript in `src/` and `test/`, and every template fragment, follow

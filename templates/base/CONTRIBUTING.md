@@ -271,6 +271,7 @@ If `make test` fails because the stack isn't running, bring it up first (`make d
 
 **When a change alters how the project is built, run, deployed, or decided, update the owning document in the same commit — never as a follow-up.** Humans usually notice when a doc drifts from reality; agents won't, so treat the doc update as part of "done".
 
+- Add a plan for a piece of work or a feature document (requirements, a proposal or a specification) under `docs/prd/` and track it in git. Never leave the only copy in the gitignored `.tmp/` folder. See [ADR and migration naming](#adr-and-migration-naming--yyyymmddhhmmss-kebab-description).
 - A design decision worth recording → add an ADR under `docs/adr/` (see [ADR and migration naming](#adr-and-migration-naming--yyyymmddhhmmss-kebab-description)).
 - A new or changed app under `apps/`, top-level directory, root config file, `make` target, required env var, or build flow → update the [README](README.md) (Architecture, Project structure, and command sections).
 - A new, changed, or removed coding/design convention, testing rule, or documentation workflow → update the matching section of this guide.
@@ -281,6 +282,6 @@ Pure internal changes (refactors, dependency bumps, bug fixes, tests, route addi
 
 ### ADR and migration naming — `YYYYMMDDHHMMSS-{kebab-description}`
 
-**Every timestamped generated artefact — ADRs under `docs/adr/`, database migrations, and anything similar — uses the 14-digit filename convention `YYYYMMDDHHMMSS-{kebab-description}`** (e.g. `20260709143000-firebase-uid-trust-on-conflict.md`, `20260709143000-create-initial-indexes.ts`). Run `date +%Y%m%d%H%M%S` when creating one. Never use sequential `0001`, `0002`, … prefixes (they invite gap-counting and cause merge conflicts when authors draft in parallel), and never unix seconds (unreadable at a glance).
+**Every timestamped generated artefact — ADRs under `docs/adr/`, plans and feature documents under `docs/prd/`, database migrations, and anything similar — uses the 14-digit filename convention `YYYYMMDDHHMMSS-{kebab-description}`** (e.g. `20260709143000-firebase-uid-trust-on-conflict.md`, `20260709143000-magic-link-login-plan.md`, `20260709143000-create-initial-indexes.ts`). Run `date +%Y%m%d%H%M%S` when creating one. Never use sequential `0001`, `0002`, … prefixes (they invite gap-counting and cause merge conflicts when authors draft in parallel), and never unix seconds (unreadable at a glance).
 
 Cite ADRs from **code comments and other ADRs by slug**, never by number — `// see ADR firebase-uid-trust-on-conflict`, not `// see ADR-0001`. The slug is stable across filename renames; the prefix is not.
