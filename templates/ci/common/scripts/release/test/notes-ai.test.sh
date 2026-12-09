@@ -31,11 +31,7 @@ head=$(commit "feat(web): add export")
 sh "$release/notes.sh" "$base" "$head" >"$tmp/plain.md"
 plain=$(cat "$tmp/plain.md")
 rewritten=$(printf '%s\n' "$plain" | sed 's/add export/Export data/')
-unset OPENAI_API_KEY OPENAI_BASE_URL RELEASE_NOTES_MODEL RELEASE_DEPLOY_SECRETS_JSON
-legacy_warning='OPENAI_API_KEY is not set (ANTHROPIC_API_KEY is no longer read)'
-legacy_key=${legacy_warning#*\(}
-legacy_key=${legacy_key%% *}
-unset "$legacy_key"
+unset OPENAI_API_KEY OPENAI_BASE_URL RELEASE_NOTES_MODEL
 : >"$STATE/curl-arguments"
 : >"$STATE/curl-url"
 : >"$STATE/capture-url"
@@ -71,12 +67,6 @@ model_reply() {
 }
 
 check_fallback "no key warns without a model request" "OPENAI_API_KEY is not set" no-request
-export "$legacy_key=legacy-test-key"
-check_fallback "the old key alone warns without a model request" "$legacy_warning" no-request
-unset "$legacy_key"
-RELEASE_DEPLOY_SECRETS_JSON=$(jq -cn --arg key "$legacy_key" '{($key): "legacy-test-key"}')
-export RELEASE_DEPLOY_SECRETS_JSON
-check_fallback "the old key in GitHub secrets warns without a model request" "$legacy_warning" no-request
 
 OPENAI_API_KEY=local-test-key
 export OPENAI_API_KEY
@@ -93,8 +83,7 @@ OPENAI_BASE_URL="$HTTP_STUB_URL/proxy/{first,second}/v1"
 export OPENAI_BASE_URL
 model_reply completed "$rewritten"
 rm -f "$RELEASE_OUT/notes-plain.md"
-check "the new key can use a completed reply with the old key in GitHub secrets" "$rewritten" "$(ai_notes)"
-unset RELEASE_DEPLOY_SECRETS_JSON
+check "a completed reply is used" "$rewritten" "$(ai_notes)"
 check "a model reply never replaces the stored plain notes" "$plain" "$(cat "$RELEASE_OUT/notes-plain.md")"
 headers=$(cat "$STATE/http-headers")
 contains "the Responses endpoint takes the base URL literally" "POST /proxy/{first,second}/v1/responses " "$headers"

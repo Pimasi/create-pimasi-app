@@ -17,17 +17,7 @@ fallback() {
     exit 0
 }
 
-if [ -z "${OPENAI_API_KEY:-}" ]; then
-    legacyWarning='ANTHROPIC_API_KEY is no longer read'
-    if jq -en --arg key "${legacyWarning%% *}" '
-        (env[$key] // "") != "" or
-        ((try (env.RELEASE_DEPLOY_SECRETS_JSON // "{}" | fromjson | .[$key]) // "") != "")
-    ' >/dev/null 2>&1; then
-        fallback "OPENAI_API_KEY is not set ($legacyWarning)"
-    fi
-    fallback "OPENAI_API_KEY is not set"
-fi
-
+[ -n "${OPENAI_API_KEY:-}" ] || fallback "OPENAI_API_KEY is not set"
 jq -n --arg model "${RELEASE_NOTES_MODEL:-gpt-6-luna}" \
     --rawfile instructions "$here/notes-style.md" --rawfile input "$notesDir/plain.md" \
     '{model: $model, instructions: $instructions, input: $input, max_output_tokens: 16000, store: false}' \
