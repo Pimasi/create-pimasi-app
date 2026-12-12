@@ -43,11 +43,7 @@ Prefer: "I'm about to do X — or did you mean Y?" over guessing and explaining 
 
 **Do not use your tool's plan mode.** When a task needs a plan, write it as a Markdown file under `docs/prd/`, tracked in git, then validate it with the user before implementing. A plan file can be read, edited, and re-reviewed by anyone at any point, and it stays in the repository's history beside the work it led to; plan mode traps the same content inside one tool's session.
 
-`docs/prd/` holds plans and feature documents: product requirements, proposals and specifications. Decisions go to `docs/adr/`. Name each file with the timestamp convention below. The gitignored `.tmp/` folder is only for files that are heavy, or that matter only while a build runs and can be discarded: logs, screenshots, review hand-off prompts and verdicts, one-off scripts. Never leave the only copy of a plan, feature document or decision there.
-
-## Generated content follows the timestamp convention
-
-**Anything you generate that is timestamped by name (migrations, ADRs, plans and feature documents under `docs/prd/`, similar artefacts) is named `YYYYMMDDHHMMSS-{kebab-description}`**: run `date +%Y%m%d%H%M%S` for the prefix. See [ADR and migration naming](CONTRIBUTING.md#adr-and-migration-naming--yyyymmddhhmmss-kebab-description) in the contributor guide. Never sequential `0001` prefixes, never unix seconds.
+`docs/prd/` holds plans and feature documents: product requirements, proposals and specifications. Decisions go to `docs/adr/`. Name each file `YYYYMMDDHHMMSS-{kebab-description}`, as [ADR and migration naming](CONTRIBUTING.md#adr-and-migration-naming--yyyymmddhhmmss-kebab-description) in the contributor guide sets out. The gitignored `.tmp/` folder is only for files that are heavy, or that matter only while a build runs and can be discarded: logs, screenshots, review hand-off prompts and verdicts, one-off scripts. Never leave the only copy of a plan, feature document or decision there.
 
 ## Reviewing work on request: follow the code-review skill
 
@@ -55,7 +51,7 @@ Prefer: "I'm about to do X — or did you mean Y?" over guessing and explaining 
 
 ## Orchestrator mode: follow the orchestrator skill
 
-**When the user asks you to be their orchestrator ("you're my orchestrator", "orchestrator mode"), follow [.claude/skills/orchestrator/SKILL.md](.claude/skills/orchestrator/SKILL.md).** One session stays the user's only interface: it logs each work item on the repository's Jira project or other work board when it has one, turns it into a brief, hands it to a builder subagent in a fresh session, checks what comes back, then commits in the skill's commit pattern, with the issue key first, and pushes. The skill takes checks, review and deployment from this repository's guides, and takes which model or tool builds and reviews from the user's own rules outside the repository. It names no model, model vendor or usage limit; keep it that way. Claude Code discovers it as a skill automatically; other agents follow the file directly.
+**When the user asks you to be their orchestrator ("you're my orchestrator", "orchestrator mode"), follow [.claude/skills/orchestrator/SKILL.md](.claude/skills/orchestrator/SKILL.md).** One session stays the user's only interface: it logs each work item on the repository's Jira project or other work board when it has one, turns it into a brief, hands it to a builder subagent in a fresh session, checks what comes back, then commits in the skill's commit pattern, with the issue key first, and pushes. Claude Code discovers it as a skill automatically; other agents follow the file directly.
 
 ## Documentation ownership
 
