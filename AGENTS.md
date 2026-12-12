@@ -42,9 +42,7 @@ CLI for what a few lines can do.
 When asked to review or verify changes ("review your changes", "verify your
 work", "check the diff", "pre-merge check"), follow the `code-review` skill at
 [templates/base/.claude/skills/code-review/SKILL.md](templates/base/.claude/skills/code-review/SKILL.md),
-not an ad-hoc read-through. The skill ships inside the template, so in this
-repo follow the file directly (skill auto-discovery only picks it up when
-working under `templates/base/`). It ends in an APPROVE / REQUEST CHANGES /
+not an ad-hoc read-through. It ends in an APPROVE / REQUEST CHANGES /
 INCONCLUSIVE verdict and stays read-only; apply fixes only through its fix
 loop, on request.
 
