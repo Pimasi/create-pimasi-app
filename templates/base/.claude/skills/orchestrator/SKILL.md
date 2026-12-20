@@ -39,6 +39,11 @@ guides, configured connections and recent commit subjects. Map the workflow
 to the board's actual statuses. With no board, use the queue, commits and
 reports as the record.
 
+On entry, on resume and after a board outage, reconcile the queue with the
+board, active builders and Git. Check for existing work before dispatching
+or retrying a board update. A local commit still awaiting push stays queued
+for delivery without starting another build.
+
 - **Intake.** Take direct requests and only the backlog the repository marks
   ready. With no readiness rule, take direct requests only. Reuse the named
   issue or check the queue and board for a match. Before building, create
@@ -56,16 +61,16 @@ reports as the record.
   before and after measurements or captures, and open points as a comment.
   Move the issue to _Ready for testing_. Leave acceptance and closure to the user.
 - **Outage.** Report lost access immediately. Retain pending operations and
-  hold work missing a required issue. Never invent a key. On recovery read
-  existing issues, comments and status before retrying missing operations.
-  On resume, reconcile the queue with active builders, Git and the board
-  before dispatching again.
+  hold work missing a required issue. Never invent a key. On recovery check
+  existing issues, comments and status and apply only missing updates.
 
 Keep one short queue entry per item in the session's scratch space. Record
 the issue key and label, dependencies, resources, builder, next action and
-evidence. For later comparisons record the skill revision once, then ready,
-dispatch, return and push times, reasons for waits or repeat runs, and the
-tested and pushed tree IDs. Reuse board and run timestamps where available.
+evidence. Record the skill revision once. For each attempt, log ready,
+dispatch and return times and the reason for any wait or repeat run.
+Keep queue time separate from build time. Use board
+timestamps only when they reflect the actual event. Record the review route,
+tested and pushed tree IDs and push time.
 
 ## Brief and dispatch
 
@@ -80,10 +85,11 @@ tested and pushed tree IDs. Reuse board and run timestamps where available.
    results, new findings and open work. No staging, commits, pushes, board
    changes or deployments.
 3. For each criterion name an observation that would prove or disprove it.
-   Check every stop condition against the whole request. A recovered symptom
-   cannot dismiss a different failing criterion. If intent is unclear or a
-   defect cannot be reproduced, leave that part unchanged and return the
-   measurements and remaining question.
+   Reject a stop condition that could end the whole task while another
+   criterion still fails or remains untested. A correct balance alone
+   cannot rule out a missing ledger entry. If intent is unclear or a defect
+   cannot be reproduced, leave that part unchanged and return the measurements
+   and remaining question. Continue checking the other criteria.
 4. Reserve required edits, including tests, shared docs and indexes. Queue
    overlapping work. Schedule competing suites and shared fixtures separately
    so independent edits can proceed. Before dispatch, refresh the brief,
@@ -92,7 +98,7 @@ tested and pushed tree IDs. Reuse board and run timestamps where available.
    If dispatch is unavailable, keep the item queued and report the blocker.
 5. On every return, cancellation or timeout, account for edits and running
    processes. Keep disputed edits isolated. Release resources as soon as
-   safe and reconsider waiting items even when no commit was made. Report
+   safe. Recheck the queue and start eligible work even without a commit. Report
    unchanged work with evidence and the next viable option. Carry prior
    evidence into any new brief.
 
@@ -100,8 +106,11 @@ tested and pushed tree IDs. Reuse board and run timestamps where available.
 
 Compare the builder's actual patch with the brief and starting state,
 including new files, deletions and shared-file edits. Isolate the intended
-changes on their base. Resolve mixed ownership before proceeding. Check every
-criterion against evidence and send omissions back to a builder.
+changes on their base. Resolve mixed ownership before proceeding. Match each
+criterion to the observed result and send omissions back to a builder.
+Before checks, record the full Git tree ID for each candidate in push order.
+Run checks on those snapshots so edits in a shared checkout cannot change
+what the evidence covers.
 
 **Choose the review route before repeating checks.** Follow the applicable
 review rules. By default, review when requested or when the work needed a plan.
@@ -115,13 +124,15 @@ review rules. By default, review when requested or when the work needed a plan.
   checks for each state. Skip duplicate dispatcher runs. Return findings to
   a builder and send the combined fix for re-review. Wait for approval.
 
-Match every distinct failing file and test to the runner's totals. Recover
-complete output if counts differ. Compare uncertain failures on the base
+Reconcile failing files and failing tests separately against the runner's
+totals. Count each once, including files that failed before any test ran.
+Recover complete output if counts differ. Compare uncertain failures on the base
 and isolated candidate before attributing them to other work. Hold the item
 for unexplained failures, unmet requirements or missing mandatory checks.
 
 After the chosen route passes, inspect UI captures and perform remaining
-repository checks. Record which tree the evidence covers.
+repository checks. If a check changed the candidate, inspect the diff and
+repeat affected checks and review on the corrected snapshot.
 
 ## Commit and push
 
@@ -147,10 +158,10 @@ and outcome in one line without a final full stop, for example
 5. Checks and counts by builder, reviewer and dispatcher. State skipped
    checks, missing captures and omitted reviews with reasons.
 
-Push after each verified commit, targeting its checked revision. Confirm
-the remote contains it before reporting delivery or advancing the issue.
-On failure retain it locally, report the blocker and retry only verified
-pending work.
+Push after each verified commit. On every attempt, including retries,
+check the tree and parent against the recorded evidence and push only
+that commit by ID. Confirm the remote contains it before reporting delivery
+or advancing the issue. On failure retain it locally and report the blocker.
 
 ## Deployment and reports
 
@@ -167,12 +178,13 @@ log tail with secrets removed. Check the deployed version, app and API
 as permitted. Keep helpers in ignored scratch space and credentials in the
 environment.
 
-Keep replies short. Report outcomes and checks. End every report with
-running and queued keys and labels, estimates and hard limits, pushed work
-awaiting deployment, live version, next deployment, blockers and what needs
-the user. Estimate from start times and comparable runs that day. Mark
-unknowns honestly. Only on request, give a briefing with each item's premise,
-status and decision needed.
+Keep replies short. Report outcomes and checks. End every report with the
+queue and deployment status. Give each item's key, label, blockers and hard
+limits. Estimate when queued work can start and running work will finish
+using actual start times and comparable runs that day. If an estimate is
+unknown, say what would make it possible. Include pushed work awaiting
+deployment, live version, next deployment and decisions needed. Only on
+request, give a briefing with each item's premise, status and decision needed.
 
 On stopping, stop dispatching, end the session's schedule and list remaining
 builders, pending board updates and work still to push or deploy.
