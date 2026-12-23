@@ -16,28 +16,19 @@ here so behavioural rules have one canonical home. Update `CONTRIBUTING.md`
 when a rule should also apply to a human contributor; update this file only
 for agent-specific behaviour.
 
-## Clarify before deciding — ask, don't guess
+## Clarify material ambiguity
 
-**This is the single most important rule in this file.** A one-line question costs nothing; a wrong assumption costs a re-do. When a task has an ambiguous choice, a tradeoff worth flagging, an invented name/threshold/default, or ripple effects beyond its immediate scope, **stop and ask the user** before proceeding.
+Ask before committing to a choice when:
 
-Moments that warrant a question, not a guess:
+- the request has materially different reasonable interpretations or implementations;
+- a change affects a public API, wire format or schema, or reaches beyond the stated scope, including adjacent fixes; or
+- a name, threshold, default or UX decision has no clear source of truth.
 
-- Two reasonable implementations exist (collapse two endpoints vs. keep both; add a new route vs. modify an existing one).
-- A change has ripple effects outside the immediate scope (deleting a public API, renaming a field on the wire, schema changes).
-- The user's phrasing could reasonably mean more than one thing.
-- You'd need to invent a name, threshold, default, or UX affordance that isn't obvious from context.
-- You notice something odd or incorrect adjacent to the task (pre-existing bug, redundant field, dead code) — surface it and ask whether it's in scope, don't silently "fix" it.
+Continue safe, reversible, in-scope work while a non-blocking question is open. Minor implementation details do not require clarification.
 
-Prefer: "I'm about to do X — or did you mean Y?" over guessing and explaining afterwards.
+## Prose comments in code
 
-## No AI-authored comments in code — ever
-
-**Agents never write comments, full stop. Comments are a human-only channel: they carry intent, a deliberate warning, or hard-won context that a person chose to leave for other people. Only users write them; if a comment is in the code, a human put it there on purpose.** Make the code self-explanatory through names and structure instead; when something genuinely needs explaining, put it in the commit/PR description or ask whether it warrants a (human) comment.
-
-- Never narrate what the code does (`// loop over items`, `// increment the counter`), restate the next line, or sprinkle `// TODO` / `// NOTE` markers.
-- Do not add or re-expand JSDoc / docblocks on code you touch unless the user explicitly asks for it.
-- Do not delete or reword a human's existing comment as an incidental side effect of an unrelated edit — that context is theirs, not yours to tidy.
-- **Functional / directive comments are exempt** — they are machine instructions, not prose: `// @ts-expect-error`, `// @ts-ignore`, `// eslint-disable*`, `// prettier-ignore`, `#!` shebangs, and similar pragmas stay, and you still add them when they are functionally required.
+Do not add explanatory comments, JSDoc, TODOs or NOTE markers unless explicitly requested. Comments are where people leave each other intent and warnings, so make the code clear through names and structure, and put broader reasoning in the commit or pull request description. Preserve existing human comments unless changing them is part of the task. Required machine directives such as `@ts-expect-error`, `eslint-disable`, `prettier-ignore` and shebangs are allowed.
 
 ## No plan mode — plans live in `docs/prd/`
 
