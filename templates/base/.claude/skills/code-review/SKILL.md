@@ -117,13 +117,16 @@ evidence from different trees.
 
 Read the original request, acceptance criteria, repository rules, and
 relevant tests before accepting the implementation's shape as the intended
-design. Build a change map: requirement, changed entry point, affected
-contracts and consumers, evidence. Compare it with the author's hand-off (or
-your own recollection) only after forming an independent view. Classify gaps
-as omitted requirement, extra scope, unintended behavior, ambiguity, or a
-defect in the plan or brief that the build followed faithfully. Say which in
-each finding: the last kind goes back to whoever owns the plan, not to the
-builder.
+design. When the hand-off carries no request, look for one: the ticket named
+in the commits or the branch, then a matching document in `docs/prd/`. With
+neither, say so in the report and judge the change against the repository's
+rules; never invent the intent. Build a change map: requirement, changed
+entry point, affected contracts and consumers, evidence. Compare it with the
+author's hand-off (or your own recollection) only after forming an
+independent view. Classify gaps as omitted requirement, extra scope,
+unintended behavior, ambiguity, or a defect in the plan or brief that the
+build followed faithfully. Say which in each finding: the last kind goes back
+to whoever owns the plan, not to the builder.
 
 ### 3. Review by risk, in independent passes
 
