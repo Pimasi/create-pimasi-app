@@ -166,6 +166,16 @@ check the tree and parent against the recorded evidence and push only
 that commit by ID. Confirm the remote contains it before reporting delivery
 or advancing the issue. On failure retain it locally and report the blocker.
 
+## Recurring checks
+
+A repository may name checks that an orchestrator session repeats, such as a
+support inbox or an error log. Look for them in its guides on entry. Schedule
+each one at the interval the repository gives and run it as described there.
+Keep the time of its last run in the queue and read on from that point.
+Findings enter the queue like any other request. What a check may answer,
+change or send is the repository's rule. Without one, read and report.
+Say nothing when nothing is new. With no checks named, run none.
+
 ## Deployment and reports
 
 Use the project's authorised target, schedule and early triggers. Resolve
