@@ -66,13 +66,31 @@ for delivery without starting another build.
   hold work missing a required issue. Never invent a key. On recovery check
   existing issues, comments and status and apply only missing updates.
 
-Keep one short queue entry per item in the session's scratch space. Record
-the issue key and label, dependencies, resources, builder, next action and
-evidence. Record the skill revision once. For each attempt, log ready,
-dispatch and return times and the reason for any wait or repeat run.
-Keep queue time separate from build time. Use board
-timestamps only when they reflect the actual event. Record the review route,
-tested and pushed tree IDs and push time.
+Keep the queue and its log in `.tmp/orchestrator/` at the repository root, or
+in the ignored scratch folder the repository names. Create the folder, its
+`log/` subfolder and `index.md` if missing. The log grows with every item, so
+never read it whole. Read the index. Open a log file only when you need its
+details.
+
+- **`index.md`** is the queue. Read it on entry, on resume and before
+  dispatching. It has one line per open item with the issue key, label, state,
+  builder, dependencies, next action, and the files and other resources the
+  item needs or has reserved. Record the skill revision once above the items.
+  Keep the live version and the last run of each recurring check there.
+  Replace a line when it changes and never add history.
+- **`log/<key>.md`** is one item's history, added to at the end. Use a short
+  label where there is no key.
+- **`log/<date>.md`** takes what belongs to no item, such as a deployment.
+- **`done.md`** is the index of finished items. At delivery or when an item is
+  cancelled or refused, move its line there with the outcome and any commit.
+  Search it by key or word.
+
+Write these in the same shell command as the step they record. Append log
+notes with `>>`. An item's log holds its evidence. For each attempt, log
+ready, dispatch and return times and the reason for any wait or repeat run.
+Keep queue time separate from build time. Use board timestamps only when
+they reflect the actual event. Record the review route, tested and pushed
+tree IDs and push time.
 
 ## Brief and dispatch
 
