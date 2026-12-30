@@ -134,7 +134,9 @@ Run checks on those snapshots so edits in a shared checkout cannot change
 what the evidence covers.
 
 **Choose the review route before repeating checks.** Follow the applicable
-review rules. By default, review when requested or when the work needed a plan.
+review rules. By default, review when the work had a written plan or the user
+asks for one. For other work, the agent may choose a review case by case if it
+says why. Never review as a routine step or just because a preview was accepted.
 
 - **Ordinary work.** Rerun touched tests and static checks on the candidate.
 - **Independent review.** Collect related builds first. Give one fresh
