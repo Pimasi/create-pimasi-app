@@ -68,3 +68,8 @@ stays reachable as a typed `/review`.
 The `orchestrator` skill ships the same way. For orchestrator mode in this
 repository, follow
 [templates/base/.claude/skills/orchestrator/SKILL.md](templates/base/.claude/skills/orchestrator/SKILL.md) directly.
+
+Use [manual recovery](templates/base/.claude/skills/orchestrator/compaction.md#recover-the-queue)
+here and skip hook activation. Keep the queue and any session data in
+`.tmp/orchestrator/` at the repository root. Generated apps ship with automatic
+Claude Code hooks.
